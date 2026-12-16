@@ -1,14 +1,10 @@
-import { Item } from "../../data/entity/Item";
-import { useItems, useMarkAsDoneItem, useSaveItem } from "../../data/hooks/useItems";
-import { LocalStorageService } from "../../services/LocalStorage";
+import { useDeleteItem, useItems, useMarkAsDoneItem, useSaveItem } from "../../data/hooks/useItems";
 import {NewItemInput} from "../NewItemInput";
 import {ListItem} from "./components/ListItem";
 import {Container} from "./styles"
 
-export const List = () => {
-
+export const List = ({}) => {
   const {isLoading: isSaving, saveItem} = useSaveItem();
-  const {markAsDone} = useMarkAsDoneItem();
   const {items, updateItems} = useItems();
 
   const saveItemWithRerender = (itemTitle) => {
@@ -19,11 +15,8 @@ export const List = () => {
     return (
       <ListItem
         key={item.id}
-        title={item.title}
-        onCheckboxClick={() => {
-          markAsDone(item.id).then(updateItems)
-        }}
-        isDone={item.isDone}
+        item={item}
+        updateItems={updateItems}
       />)
   }
 

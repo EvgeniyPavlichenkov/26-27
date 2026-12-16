@@ -1,4 +1,7 @@
 import styled from "styled-components";
+import { Loader } from "../../common/Loader";
+import { useDeleteItem, useMarkAsDoneItem } from "../../../data/hooks/useItems";
+import { FlagComponent } from "./FlagComponent";
 
 const Item = styled.div(({$isDone}) => `
   font-size: 15px;
@@ -29,12 +32,27 @@ const DeleteButton = styled.span`
   background-image: url(/images/svg/delete.svg);
 `;
 
-export const ListItem = ({title, onCheckboxClick, isDone}) => {
+export const ListItem = ({item, updateItems}) => {
+  const {isLoading: isMarkAsDoneLoading, markAsDone} = useMarkAsDoneItem();
+  const {isLoading: isDeleteLoading, deleteItem} = useDeleteItem();
+
+  const onDeleteIconClick = (event) => {
+    event.stopPropagation();
+    if (confirm(`Вы действительно хотите удалить элемент "${item.title}"?`)) {
+      deleteItem(item.id).then(updateItems);
+    }
+  }
+
+  const isLoading = isMarkAsDoneLoading || isDeleteLoading;
+
   return (
-    <Item $isDone={isDone}>
-      <Checkbox onClick={onCheckboxClick} />
-      {title}
-      <DeleteButton />
+    <Item $isDone={item.isDone} onClick={() => markAsDone(item.id).then(updateItems)}>
+      <Checkbox />
+      {item.title}
+      <DeleteButton onClick={onDeleteIconClick} />
+      {/* {isLoading ? <Loader /> : null} */}
+      {isLoading && <Loader />}
+      <FlagComponent  />
     </Item>
   )
 }

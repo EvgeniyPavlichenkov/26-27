@@ -56,6 +56,31 @@ export const useMarkAsDoneItem = () => {
   };
 }
 
+export const useDeleteItem = () => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const deleteItem = (itemId) => {
+    return new Promise((resolve, reject) => {
+      setIsLoading(true);
+
+      setTimeout(() => {
+        const savedItems = LocalStorageService.getItems();
+        const updatedItems = savedItems.filter((item) => {
+          return item.id !== itemId;
+        });
+        LocalStorageService.saveItems(updatedItems);
+        setIsLoading(false);
+        resolve();
+      }, 1000);
+    })
+  }
+
+  return {
+    isLoading,
+    deleteItem
+  }
+}
+
 
 export const useItems = () => {
   const [items, setItems] = useState([]);
